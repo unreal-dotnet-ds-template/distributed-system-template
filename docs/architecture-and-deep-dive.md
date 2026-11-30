@@ -14,7 +14,7 @@ Building distributed systems traditionally requires managing databases, cache sy
 | **Local Development** | Wrestling `docker-compose.yml`, port collisions, service start delays | **.NET Aspire Orchestration:** Azurite, Silos, APIs, and OpenTelemetry boot with a single `dotnet run`. |
 | **Project Clutter** | Dozens of boilerplate files, complex DI setup for every service | **The 3-Folder Rule:** Focus only on `Core`, `Features`, and `WebApiApp`. Infrastructure stays untouched. |
 | **Testing** | Heavy test containers, flaky network mocking | **Native Integration Tests:** Full-solution integration testing via Aspire `DistributedApplicationTestingBuilder` and in-memory Orleans `TestCluster`. |
-| **Maintenance** | Package version drift, inconsistent build flags | **Modern .NET Standards:** Central Package Management (CPM), pinned .NET 10 SDK, and automated MinVer semantic releases. |
+| **Maintenance** | Package version drift, inconsistent build flags | **Modern .NET Standards:** Central Package Management (CPM), pinned .NET 11 SDK, and automated MinVer semantic releases. |
 
 ---
 
@@ -79,8 +79,22 @@ To add a new package:
 ### 2. Pinned .NET SDK
 The .NET SDK version is pinned in `global.json`. Any update here applies instantly to all developers and CI/CD pipelines:
 ```json
-{ "sdk": { "version": "10.0.401", "rollForward": "latestPatch" } }
+{ "sdk": { "version": "11.0.100", "rollForward": "latestPatch" } }
 ```
+
+Workflows explicitly read this file through `actions/setup-dotnet`. The shared target framework in `Directory.Build.props` and the template pack's explicit target are `net11.0`; an SDK change alone does not retarget projects.
+
+The Aspire 17 AppHost uses `Microsoft.NET.Sdk` with explicit centrally managed `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet` packages. Service resources use path-based `AddDotnetProject`, so orchestration-only service project references are unnecessary. The test project's AppHost reference remains for generated testing metadata.
+
+[The local .NET tool manifest](../dotnet-tools.json) pins Aspire CLI 17.0.0. Developers and the PR/official build pipelines restore it with `dotnet tool restore`; no global installation or shell installer is required. Deployment artifact generation invokes `dotnet tool run aspire -- publish ...`. The AppHost sets `AspireCliInvocationMode` to `Dnx` so SDK-driven CLI resolution honors the local tool manifest rather than a global CLI. Keep this tool version aligned when upgrading Aspire, including in a grouped Dependabot PR.
+
+### Dependency update policy
+
+[Dependabot configuration](../.github/dependabot.yml) creates one weekly minor/patch update PR per ecosystem (NuGet and GitHub Actions). Major updates stay separate for migration review; coupled Aspire major updates are grouped together, as are Orleans major updates. Keep the Aspire AppHost SDK aligned with its integrations and testing package.
+
+Dependabot uses semantic version numbers, not actual breaking-change detection: minor releases can still require migration work, and major releases are not always breaking. Review release notes and CI results before merging. Security updates use their own Dependabot policy and are not included in these version-update groups.
+
+No repository skill is needed for Dependabot. For coding-agent maintenance, [repository instructions](../.github/copilot-instructions.md) request one consolidated PR for compatible upgrades, splitting independently reviewable breaking migrations. On a .NET upgrade, audit all central packages, SDKs, target frameworks, and template/pipeline tooling rather than only the currently open bot PRs. Existing bot PRs can be closed as superseded after the consolidated upgrade merges.
 
 ### 3. ServiceDefaults Integration
 Every service references `Dst.Aspires.ServiceDefaults` and invokes standard extension methods in `Program.cs`:

@@ -42,7 +42,7 @@ All NuGet package versions live **only** in `Directory.Packages.props`. Individu
 
 ### Shared MSBuild properties
 `Directory.Build.props` applies to every project:
-- `TargetFramework`: `net9.0` — change here to upgrade all projects at once
+- `TargetFramework`: `net11.0` — change here to upgrade all projects at once (also update the template pack's explicit target)
 - `Nullable=enable`, `ImplicitUsings=enable`, `LangVersion=latest`
 - `EnableNETAnalyzers=true`, `AnalysisMode=All`, `EnforceCodeStyleInBuild=true`
 
@@ -61,7 +61,12 @@ Git tags are created automatically by the Official Build Pipeline — never crea
 Tests in `Dst.HostApplication.Tests` use `DistributedApplicationTestingBuilder.CreateAsync<Projects.Dst_Aspires_AppHost>()` to start the full application stack. Use `app.ResourceNotifications.WaitForResourceHealthyAsync(...)` before making HTTP calls.
 
 ### SDK version pinned in `global.json`
-The .NET SDK version (`9.0.300`, `rollForward: latestPatch`) is the single source of truth for developers and all CI pipelines.
+The .NET SDK version (`11.0.100`, `rollForward: latestPatch`) is the single source of truth for developers and all CI pipelines.
+
+### Dependency upgrade pull requests
+Dependabot grouping is configured in `.github/dependabot.yml`; no skill is needed to control its PRs.
+For agent-driven maintenance, consolidate compatible upgrades into one PR. Split breaking migrations when they need independent review, but keep coupled package families (Aspire AppHost/integrations/testing and Orleans packages) aligned within each migration. Keep the Aspire CLI version in `dotnet-tools.json` aligned with Aspire packages. Restore it with `dotnet tool restore` and invoke it with `dotnet tool run aspire -- <arguments>`.
+Check every centrally managed dependency, not just existing bot PRs. When upgrading .NET, align the SDK, target frameworks, framework-specific packages, template pack, workflows, and documentation. Build in Release and report which validation was performed.
 
 ## CI Pipelines
 
