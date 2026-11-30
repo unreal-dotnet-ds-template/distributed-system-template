@@ -29,7 +29,11 @@ jobs:
       # ── Build ─────────────────────────────────────────────────────────────────
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
-        # SDK version is read automatically from global.json
+        with:
+          global-json-file: global.json
+
+      - name: Restore .NET tools
+        run: dotnet tool restore
 
       - name: Restore
         run: bash scripts/dotnet-ci.sh restore
@@ -69,9 +73,6 @@ jobs:
       # ── Deployment artifacts (nothing is deployed or pushed to Azure here) ────
       # Container images are saved as archives; the release pipeline pushes them
       # to the cell's registry, which only exists after provisioning.
-      - name: Install Aspire CLI
-        run: bash scripts/install-aspire-cli.sh
-
       # Generates Bicep from the AppHost. cellId/buildNumber become Bicep parameters (placeholders here).
       - name: Build deployment artifacts
         env:

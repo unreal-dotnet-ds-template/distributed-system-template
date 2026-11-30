@@ -14,6 +14,9 @@ A production-ready `dotnet new` template for building distributed systems with *
 
 ### Prerequisites
 
+Install the **.NET 11 SDK** pinned in [global.json](global.json). All projects target .NET 11.
+Restore the matching Aspire CLI from [dotnet-tools.json](dotnet-tools.json) with `dotnet tool restore`; no global CLI installation is required.
+
 Make sure **Docker Desktop** (or Docker Engine) is installed and running, as .NET Aspire relies on it to start the Azurite (Azure Storage emulator) container.
 
 ### 1. Install & Create Project
@@ -36,6 +39,7 @@ git tag v0.1.0
 bash scripts/setup-repo.sh
 
 # 5. Run everything (Aspire Dashboard + Silo + Web API + Azurite)
+dotnet tool restore
 dotnet run --project src/Aspires/Dst.Aspires.AppHost
 
 # 6. Follow Your First Feature in 5 Minutes guide

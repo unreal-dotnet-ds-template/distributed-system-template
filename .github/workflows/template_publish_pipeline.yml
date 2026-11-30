@@ -26,7 +26,8 @@ jobs:
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
-        # SDK version is read from global.json
+        with:
+          global-json-file: global.json
 
       - name: Restore template pack
         run: dotnet restore template-pack/Dst.AspireOrleans.Template.csproj

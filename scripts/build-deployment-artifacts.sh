@@ -23,7 +23,7 @@ dotnet publish src/OrleansSilo/Dst.OrleansSilo.WebApp/Dst.OrleansSilo.WebApp.csp
   -p:ContainerRepository=dst-web-orleans-silo -p:ContainerImageTags="$VERSION" \
   -p:ContainerArchiveOutputPath="$PWD/$OUTPUT_DIRECTORY/images/dst-web-orleans-silo.tar.gz"
 
-aspire publish --apphost src/Aspires/Dst.Aspires.AppHost/Dst.Aspires.AppHost.csproj \
+dotnet tool run aspire -- publish --apphost src/Aspires/Dst.Aspires.AppHost/Dst.Aspires.AppHost.csproj \
   -o "$OUTPUT_DIRECTORY/infra" -c "$CONFIGURATION"
 cp -r src/Aspires/Dst.Aspires.AppHost/deploy "$OUTPUT_DIRECTORY/deploy"
 echo "$VERSION" > "$OUTPUT_DIRECTORY/version.txt"

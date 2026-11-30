@@ -27,7 +27,7 @@ This template eliminates the setup overhead: you get a fully functional, orchest
 - 🔭 **Zero-Friction Local Execution:** .NET Aspire boots Azurite, the Orleans Silo, Web API, and the telemetry dashboard with a single command.
 - 🧩 **The 3-Folder Rule:** All business logic lives in just 3 projects (`Core`, `Features`, `WebApiApp`). Infrastructure and hosting remain untouched.
 - 🧪 **Built-in E2E & Functional Testing:** Test full distributed flows using Aspire's test hosting library in C# without third-party test runners.
-- 📦 **Modern .NET Repository Standards:** Central Package Management (`Directory.Packages.props`), pinned .NET 10 SDK, MinVer semantic versioning, and GitHub Actions CI/CD.
+- 📦 **Modern .NET Repository Standards:** Central Package Management (`Directory.Packages.props`), pinned .NET 11 SDK, MinVer semantic versioning, and GitHub Actions CI/CD.
 
 ---
 
@@ -42,6 +42,7 @@ dotnet new dst-aspire-orleans -n MyPaymentSystem
 
 # 3. Run everything
 cd MyPaymentSystem
+dotnet tool restore
 dotnet run --project src/Aspires/MyPaymentSystem.Aspires.AppHost
 
 # 4. Open README.md file to learn what's next
@@ -51,7 +52,8 @@ dotnet run --project src/Aspires/MyPaymentSystem.Aspires.AppHost
 
 ## 📋 Requirements
 
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11.0 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
+- Aspire CLI (pinned in the generated `dotnet-tools.json`; restore with `dotnet tool restore`, no global installation required)
 - [Docker Desktop](https://www.docker.com/) or [Podman](https://podman.io/) (for local Azurite storage emulator container)
 
 ---

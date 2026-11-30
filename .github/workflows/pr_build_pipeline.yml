@@ -20,7 +20,11 @@ jobs:
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
-        # SDK version is read automatically from global.json
+        with:
+          global-json-file: global.json
+
+      - name: Restore .NET tools
+        run: dotnet tool restore
 
       - name: Restore
         run: bash scripts/dotnet-ci.sh restore
