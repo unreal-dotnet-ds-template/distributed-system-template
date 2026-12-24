@@ -11,5 +11,13 @@ fi
 
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
-git tag "$TAG"
-git push origin "$TAG"
+if git show-ref --verify --quiet "refs/tags/$TAG"; then
+  if [ "$(git rev-parse "refs/tags/${TAG}^{commit}")" != "$(git rev-parse HEAD)" ]; then
+    echo "Tag $TAG already exists on a different commit; refusing to move it." >&2
+    exit 1
+  fi
+  echo "Tag $TAG already points to HEAD; reusing it."
+else
+  git tag "$TAG"
+fi
+git push origin "refs/tags/$TAG"

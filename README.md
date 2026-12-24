@@ -69,6 +69,8 @@ Ready to customize the solution and add your own domain logic? Follow the **[5-M
   | `feat:` | **Minor** | `1.2.3` $\rightarrow$ `1.3.0` |
   | `fix:`, `chore:`, `docs:` | **Patch** | `1.2.3` $\rightarrow$ `1.2.4` |
 
+  Official-build retries reuse an existing version tag on the same commit; existing tags are never moved.
+
 - **Official CI/CD Pipelines:** GitHub Actions workflows for PR validation, official builds, and release packaging are pre-configured out-of-the-box.
 
 
