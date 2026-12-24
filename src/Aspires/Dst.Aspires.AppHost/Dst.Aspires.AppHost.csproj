@@ -14,5 +14,7 @@
     <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="MessagePack" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
+    <!-- Pin Aspire's transitive dependency to a patched version. -->
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 </Project>
