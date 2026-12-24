@@ -18,6 +18,9 @@ jobs:
         with:
           fetch-depth: 0  # required by MinVer to read git history
 
+      - name: Test versioning scripts
+        run: bash tests/scripts/versioning-tests.sh
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:

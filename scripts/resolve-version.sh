@@ -10,7 +10,23 @@ if [ -z "$OUTPUT_FILE" ]; then
 fi
 
 if LAST_TAG=$(git describe --tags --abbrev=0 --match="v[0-9]*" 2>/dev/null); then
+  # Git may choose an older tag when several version tags point at the same commit.
+  STABLE_TAG=$(git tag --points-at "${LAST_TAG}^{commit}" --list 'v[0-9]*' --sort=-version:refname |
+    awk '/^v[0-9]+[.][0-9]+[.][0-9]+$/ && !found { tag=$0; found=1 } END { print tag }')
+  if [ -n "$STABLE_TAG" ]; then
+    LAST_TAG="$STABLE_TAG"
+  fi
   echo "Last tag: $LAST_TAG"
+  if [ -n "$STABLE_TAG" ] && [ "$(git rev-parse "${LAST_TAG}^{commit}")" = "$(git rev-parse HEAD)" ]; then
+    VERSION="${LAST_TAG#v}"
+    {
+      echo "type=existing"
+      echo "version=$VERSION"
+      echo "tag=$LAST_TAG"
+    } >> "$OUTPUT_FILE"
+    echo "Reusing existing tag: $LAST_TAG"
+    exit 0
+  fi
   COMMITS=$(git log "${LAST_TAG}..HEAD" --format="%s%n%b")
 else
   echo "No existing tag found. Inspecting all commits up to HEAD."
